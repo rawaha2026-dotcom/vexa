@@ -28,9 +28,7 @@
         .flex-wrap { flex-wrap: wrap; }
         .flex-col { flex-direction: column; }
         .flex-grow { flex-grow: 1; }
-        .gap-1\.5 { gap: 6px; }
         .gap-2 { gap: 8px; }
-        .gap-2\.5 { gap: 10px; }
         .gap-3 { gap: 12px; }
         .glass {
             background: rgba(19, 28, 51, 0.85);
@@ -48,7 +46,7 @@
         .auth-input { width: 100%; padding: 12px 14px; margin-bottom: 10px; border-radius: 14px; background: #090d16; border: 1px solid #334155; color: #fff; font-family: inherit; font-size: 14px; outline: none; }
         .auth-submit { width: 100%; padding: 14px; border-radius: 16px; background: linear-gradient(135deg, #2563eb, #6366f1, #8b5cf6); color: #fff; font-family: inherit; font-weight: 800; font-size: 15px; border: none; cursor: pointer; margin-top: 8px; }
         nav { position: sticky; top: 0; z-index: 40; padding: 14px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-        .logo-box { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #2563eb, #7c3aed); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; color: white; }
+        .logo-box { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #2563eb, #7c3aed); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; color: white; user-select: none; }
         #langSelector { background: #0f172a; color: #f8fafc; border: 1px solid #334155; padding: 8px 12px; border-radius: 12px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
         #installAppBtn { background: linear-gradient(135deg, #059669, #0d9488); color: white; border: none; padding: 8px 16px; border-radius: 12px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
         #userBadge { background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.35); padding: 6px 14px; border-radius: 12px; font-size: 12px; color: #c7d2fe; }
@@ -106,31 +104,50 @@
             </div>
         </div>
     </div>
+    <div id="paymentModal" class="hidden" style="position:fixed; inset:0; z-index:998; background:rgba(4,7,15,0.95); backdrop-filter:blur(18px); display:flex; align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
+        <div class="glass" style="max-width:460px; width:100%; border-radius:28px; padding:24px; border:1px solid #10b981; text-align:center;">
+            <h2 style="font-size:21px; font-weight:900; color:#34d399; margin-bottom:6px;">💳 تفعيل اشتراك VEXA</h2>
+            <p style="font-size:13px; color:#cbd5e1; margin-bottom:12px;">انتهت محاولاتك المجانية الـ 3. لمتابعة الاستخدام، امسح الكود أو حوّل قيمة الاشتراك (<strong id="payPrice" style="color:#fbbf24;"></strong>) عبر <strong>شام كاش</strong>:</p>
+            
+            <div style="background:#ffffff; padding:12px; border-radius:18px; display:inline-block; margin-bottom:12px; box-shadow:0 10px 25px rgba(0,0,0,0.4);">
+                <img id="shamCashQrImg" src="https://qrserver.com" alt="Sham Cash QR Code" style="width:185px; height:185px; display:block; border-radius:8px;">
+            </div>
+
+            <div style="background:#090d16; border:1px dashed #34d399; border-radius:14px; padding:12px; margin-bottom:14px;">
+                <p style="font-size:11px; color:#94a3b8; margin-bottom:4px;">أو انسخ كود حساب شام كاش:</p>
+                <p id="shamCashCodeDisplay" style="font-family:monospace; font-size:13px; font-weight:bold; color:#34d399; word-break:break-all; user-select:all;">0ef856a2dbbd907bcaf4fa7b3d90ce5d</p>
+                <button type="button" onclick="copyShamCode()" style="margin-top:8px; background:#1e293b; color:#e2e8f0; border:none; padding:6px 14px; border-radius:8px; font-family:inherit; font-size:12px; cursor:pointer;">نسخ الكود 📋</button>
+            </div>
+
+            <label style="display:block; width:100%; padding:13px; border-radius:16px; background:linear-gradient(135deg, #059669, #0d9488); color:white; font-weight:800; font-size:14px; cursor:pointer;">
+                📸 رفع لقطة شاشة إيصال شام كاش للتحقق الفوري
+                <input type="file" id="receiptInput" accept="image/*" class="hidden" onchange="uploadReceipt(this)">
+            </label>
+            <p id="verifyStatusMsg" style="font-size:13px; color:#fbbf24; margin-top:10px; font-weight:bold;"></p>
+        </div>
+    </div>
 
     <nav class="glass flex flex-wrap justify-between items-center gap-3">
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3" onclick="secretOwnerTap()" style="cursor:pointer;" title="VEXA">
             <div class="logo-box">V</div>
             <div>
-                <h1 style="font-weight:900; font-size:20px; color:white;">VEXA</h1>
-                <p id="navSub" style="font-size:11px; color:#94a3b8;">منصة الذكاء الاصطناعي الشاملة</p>
+                <h1 style="font-size: 20px; font-weight: 900; color: white;">VEXA</h1>
+                <p id="navSub" style="font-size: 11px; color: #93c5fd;">منصة الذكاء الاصطناعي الشاملة</p>
             </div>
         </div>
-        <div class="flex items-center gap-2.5 flex-wrap">
-            <button id="installAppBtn" onclick="installPWA()" class="hidden flex items-center gap-1.5">
-                <span>📲</span> <span id="lblInstall">تثبيت التطبيق</span>
-            </button>
-            <div class="flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+            <button id="installAppBtn" onclick="installPWA()" class="hidden">📲 تثبيت التطبيق</button>
+            <div class="flex items-center gap-2">
                 <span>🌍</span>
                 <select id="langSelector" onchange="changeLanguage(this.value)"></select>
             </div>
             <div id="userBadge" class="hidden items-center gap-2">
-                <span style="width:8px; height:8px; border-radius:50%; background:#34d399; display:inline-block;"></span>
                 <span id="userEmailDisplay" style="font-weight:bold;"></span>
+                <span id="creditsBadge" style="background:#065f46; color:#6ee7b7; padding:2px 8px; border-radius:8px; font-weight:bold;">الرصيد: 3</span>
                 <button onclick="logoutUser()">خروج</button>
             </div>
         </div>
     </nav>
-
     <main class="flex-grow">
         <div class="text-center">
             <h2 id="heroTitle">حوّل الصوت والفيديو والرسائل إلى إنجاز فوري</h2>
@@ -213,13 +230,7 @@
             ["ru", "🇷🇺 Русский (Russian)", "ltr"], ["zh", "🇨🇳 中文 (Chinese)", "ltr"], ["ja", "🇯🇵 日本語 (Japanese)", "ltr"],
             ["ko", "🇰🇷 한국어 (Korean)", "ltr"], ["hi", "🇮🇳 हिन्दी (Hindi)", "ltr"], ["ur", "🇵🇰 اردو (Urdu)", "rtl"],
             ["fa", "🇮🇷 فارسی (Persian)", "rtl"], ["ku", "☀️ کوردی (Kurdish)", "rtl"], ["he", "🇮🇱 עברית (Hebrew)", "rtl"],
-            ["it", "🇮🇹 Italiano (Italian)", "ltr"], ["pt", "🇧🇷 Português (Portuguese)", "ltr"], ["nl", "🇳🇱 Nederlands (Dutch)", "ltr"],
-            ["sv", "🇸🇪 Svenska (Swedish)", "ltr"], ["no", "🇳🇴 Norsk (Norwegian)", "ltr"], ["da", "🇩🇰 Dansk (Danish)", "ltr"],
-            ["fi", "🇫🇮 Suomi (Finnish)", "ltr"], ["pl", "🇵🇱 Polski (Polish)", "ltr"], ["uk", "🇺🇦 Українська (Ukrainian)", "ltr"],
-            ["cs", "🇨🇿 Čeština (Czech)", "ltr"], ["sk", "🇸🇰 Slovenčina (Slovak)", "ltr"], ["hu", "🇭🇺 Magyar (Hungarian)", "ltr"],
-            ["ro", "🇷🇴 Română (Romanian)", "ltr"], ["bg", "🇧🇬 Български (Bulgarian)", "ltr"], ["el", "🇬🇷 Ελληνικά (Greek)", "ltr"],
-            ["id", "🇮🇩 Bahasa Indonesia", "ltr"], ["ms", "🇲🇾 Bahasa Melayu", "ltr"], ["vi", "🇻🇳 Tiếng Việt (Vietnamese)", "ltr"],
-            ["th", "🇹🇭 ไทย (Thai)", "ltr"], ["bn", "🇧🇩 বাংলা (Bengali)", "ltr"], ["sw", "🇰🇪 Kiswahili (Swahili)", "ltr"]
+            ["it", "🇮🇹 Italiano (Italian)", "ltr"], ["pt", "🇧🇷 Português (Portuguese)", "ltr"], ["nl", "🇳🇱 Nederlands (Dutch)", "ltr"]
         ];
 
         const langSelect = document.getElementById('langSelector');
@@ -252,7 +263,27 @@
                 document.getElementById('userBadge').classList.remove('hidden');
                 document.getElementById('userBadge').classList.add('flex');
                 document.getElementById('userEmailDisplay').textContent = '👤 ' + name;
+                refreshCredits();
             }
+        }
+
+        async function refreshCredits() {
+            const token = localStorage.getItem('vexa_token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/me', { headers: { 'Authorization': token } });
+                const info = await res.json();
+                if (!info.error) {
+                    document.getElementById('creditsBadge').textContent = 'الرصيد: ' + info.credits_left;
+                    document.getElementById('shamCashCodeDisplay').textContent = info.sham_cash_account;
+                    document.getElementById('payPrice').textContent = info.price;
+                    if (info.credits_left <= 0) {
+                        document.getElementById('paymentModal').classList.remove('hidden');
+                    } else {
+                        document.getElementById('paymentModal').classList.add('hidden');
+                    }
+                }
+            } catch (e) {}
         }
 
         async function submitRegister() {
@@ -291,6 +322,64 @@
             location.reload();
         }
         checkAuth();
+        let ownerTaps = 0, ownerTapTimer;
+        async function secretOwnerTap() {
+            ownerTaps++;
+            clearTimeout(ownerTapTimer);
+            ownerTapTimer = setTimeout(() => { ownerTaps = 0; }, 2000);
+            if (ownerTaps >= 5) {
+                ownerTaps = 0;
+                const pin = prompt("🔑 بوابة المالك السرية — أدخل الرمز:");
+                if (!pin) return;
+                const fd = new FormData();
+                fd.append('pin', pin);
+                const res = await fetch('/api/owner-unlock', {
+                    method: 'POST',
+                    headers: { 'Authorization': localStorage.getItem('vexa_token') || '' },
+                    body: fd
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert("👑 تم تفعيل وضع المالك غير المحدود (9999 محاولة)!");
+                    refreshCredits();
+                } else {
+                    alert("⛔ " + (data.error || "رمز خاطئ"));
+                }
+            }
+        }
+
+        function copyShamCode() {
+            navigator.clipboard.writeText(document.getElementById('shamCashCodeDisplay').textContent);
+            alert('تم نسخ كود شام كاش!');
+        }
+
+        async function uploadReceipt(input) {
+            if (!input.files || !input.files[0]) return;
+            const statusEl = document.getElementById('verifyStatusMsg');
+            statusEl.style.color = '#fbbf24';
+            statusEl.textContent = '⏳ جاري فحص إيصال شام كاش والتحقق من رقم العملية...';
+            const fd = new FormData();
+            fd.append('receipt', input.files[0]);
+            try {
+                const res = await fetch('/api/verify-payment', {
+                    method: 'POST',
+                    headers: { 'Authorization': localStorage.getItem('vexa_token') || '' },
+                    body: fd
+                });
+                const data = await res.json();
+                if (data.error) {
+                    statusEl.style.color = '#f87171';
+                    statusEl.textContent = '⛔ ' + data.error;
+                } else {
+                    statusEl.style.color = '#34d399';
+                    statusEl.textContent = '✅ ' + data.message;
+                    setTimeout(() => { refreshCredits(); }, 1500);
+                }
+            } catch (e) {
+                statusEl.textContent = 'خطأ في الاتصال بالخادم.';
+            }
+        }
+
         if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
         let deferredPrompt;
         window.addEventListener('beforeinstallprompt', (e) => {
@@ -332,7 +421,6 @@
                 recordBtn.classList.remove('pulse-ring'); recordBtn.textContent = '🎙️';
             }
         });
-
         document.getElementById('mediaInput').addEventListener('change', (e) => {
             if (e.target.files.length > 0) {
                 const file = e.target.files[0];
@@ -361,8 +449,13 @@
                     body: formData
                 });
                 const data = await res.json();
+                if (data.payment_required || res.status === 402) {
+                    refreshCredits();
+                    return;
+                }
                 if (data.error) { alert('⛔ ' + data.error); }
                 else {
+                    if (typeof data.credits_left !== 'undefined') refreshCredits();
                     document.getElementById('resType').textContent = '📌 ' + (data.content_type || 'VEXA AI');
                     document.getElementById('resSummary').textContent = data.summary || '';
                     document.getElementById('resSchedule').textContent = data.schedule || '-';
@@ -380,21 +473,20 @@
                     if (data.installment_plan) {
                         const p = data.installment_plan;
                         document.getElementById('installmentSummary').innerHTML =
-                            '<div><span style="color:#94a3b8;">المبلغ الإجمالي:</span><br><strong style="color:white;">' + p.total + ' ' + p.currency + '</strong></div>' +
+                            '<div><span style="color:#94a3b8;">المبلغ الإجمالي:</span><br><strong>' + p.total + ' ' + p.currency + '</strong></div>' +
                             '<div><span style="color:#94a3b8;">الدفعة الأولى (المدفوع):</span><br><strong style="color:#34d399;">' + p.paid + ' ' + p.currency + '</strong></div>' +
                             '<div><span style="color:#94a3b8;">المبلغ المتبقي:</span><br><strong style="color:#fbbf24;">' + p.remaining + ' ' + p.currency + '</strong></div>' +
-                            '<div><span style="color:#94a3b8;">عدد الأقساط:</span><br><strong style="color:#a5b4fc;">' + p.months + ' دفعات</strong></div>';
+                            '<div><span style="color:#94a3b8;">عدد الأقساط:</span><br><strong>' + p.months + ' دفعات</strong></div>';
                         document.getElementById('installmentTableBody').innerHTML = p.rows.map(r =>
                             '<tr style="border-bottom:1px solid #1e293b;">' +
                             '<td style="padding:8px;">الدفعة #' + r.installment_num + '</td>' +
                             '<td style="padding:8px; font-weight:bold; color:#34d399;">' + r.amount + ' ' + p.currency + '</td>' +
-                            '<td style="padding:8px; color:#fbbf24;">' + r.status + '</td></tr>'
+                            '<td style="padding:8px; color:#cbd5e1;">' + r.status + '</td></tr>'
                         ).join('');
                         instCard.classList.remove('hidden');
                     } else {
                         instCard.classList.add('hidden');
                     }
-
                     document.getElementById('resultsSection').classList.remove('hidden');
                 }
             } catch (err) { alert('خطأ في الاتصال بالخادم.'); }
@@ -403,7 +495,7 @@
         function copyReply() {
             navigator.clipboard.writeText(document.getElementById('resReply').textContent);
             const btn = document.getElementById('copyBtn'); btn.textContent = '✅';
-            setTimeout(() => btn.textContent = '📋', 2000);
+            setTimeout(() => btn.textContent = 'نسخ 📋', 2000);
         }
 
         function downloadReport() {
@@ -420,20 +512,22 @@
             if (window.lastInstallmentPlan) {
                 const p = window.lastInstallmentPlan;
                 const rowsHtml = p.rows.map(r =>
-                    '<tr><td style="padding:8px; border:1px solid #cbd5e1;">الدفعة رقم ' + r.installment_num + '</td>' +
-                    '<td style="padding:8px; border:1px solid #cbd5e1; font-weight:bold;">' + r.amount + ' ' + p.currency + '</td>' +
-                    '<td style="padding:8px; border:1px solid #cbd5e1;">' + r.status + '</td></tr>'
+                    '<tr><td style="border:1px solid #cbd5e1;padding:8px;">الدفعة رقم ' + r.installment_num + '</td>' +
+                    '<td style="border:1px solid #cbd5e1;padding:8px;font-weight:bold;">' + r.amount + ' ' + p.currency + '</td>' +
+                    '<td style="border:1px solid #cbd5e1;padding:8px;">' + r.status + '</td></tr>'
                 ).join('');
                 installmentPdfHtml =
                     '<div class="section"><div class="section-title">البيان المالي وجدول الأقساط</div>' +
-                    '<p style="font-size:14px; margin-bottom:10px;"><strong>الإجمالي:</strong> ' + p.total + ' ' + p.currency + ' &nbsp;|&nbsp; <strong>المدفوع:</strong> ' + p.paid + ' ' + p.currency + ' &nbsp;|&nbsp; <strong>المتبقي:</strong> ' + p.remaining + ' ' + p.currency + '</p>' +
-                    '<table style="width:100%; border-collapse:collapse; font-size:13px; text-align:start;"><thead><tr style="background:#f1f5f9;"><th style="padding:8px; border:1px solid #cbd5e1;">الدفعة</th><th style="padding:8px; border:1px solid #cbd5e1;">المبلغ المستحق</th><th style="padding:8px; border:1px solid #cbd5e1;">الحالة</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+                    '<p style="margin-bottom:10px;font-size:14px;"><strong>الإجمالي:</strong> ' + p.total + ' ' + p.currency + ' &nbsp;|&nbsp; <strong>المدفوع:</strong> ' + p.paid + ' ' + p.currency + ' &nbsp;|&nbsp; <strong>المتبقي:</strong> ' + p.remaining + ' ' + p.currency + '</p>' +
+                    '<table style="width:100%;border-collapse:collapse;font-size:14px;text-align:start;">' +
+                    '<thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:8px;">الدفعة</th><th style="border:1px solid #cbd5e1;padding:8px;">المبلغ المستحق</th><th style="border:1px solid #cbd5e1;padding:8px;">الحالة</th></tr></thead>' +
+                    '<tbody>' + rowsHtml + '</tbody></table></div>';
             }
 
             const printWindow = window.open('', '_blank', 'width=900,height=700');
             printWindow.document.write(
-                '<!DOCTYPE html><html dir="' + dir + '"><head><meta charset="UTF-8"><title>VEXA Official Report - ' + refNum + '</title>' +
-                '<style>@import url("https://googleapis.com");' +
+                '<!DOCTYPE html><html dir="' + dir + '"><head><meta charset="UTF-8"><title>VEXA Official Report - ' + refNum + '</title><style>' +
+                '@import url("https://googleapis.com");' +
                 '*{box-sizing:border-box;margin:0;padding:0;}body{font-family:"Tajawal",sans-serif;color:#1e293b;padding:45px 50px;background:#fff;line-height:1.7;}' +
                 '.header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0f172a;padding-bottom:22px;margin-bottom:32px;}' +
                 '.brand-logo{font-family:"Cinzel",Georgia,serif;font-size:42px;font-weight:900;letter-spacing:10px;color:#0f172a;line-height:1;text-transform:uppercase;}' +
@@ -446,10 +540,10 @@
                 '<div class="header"><div><div class="brand-logo">VEXA</div><div class="brand-sub">Executive Intelligence Report</div></div>' +
                 '<div class="meta"><div><strong>الرقم المرجعي:</strong> ' + refNum + '</div><div><strong>تاريخ الإصدار:</strong> ' + dateStr + '</div><div><strong>التصنيف:</strong> ' + typeText + '</div></div></div>' +
                 '<div class="doc-title">تقرير تحليل ومعالجة البيانات التنفيذي</div>' +
-                '<div class="section"><div class="section-title">الخلاصة التنفيذية</div><div>' + summaryText + '</div></div>' +
+                '<div class="section"><div class="section-title">الخلاصة التنفيذية</div><p>' + summaryText + '</p></div>' +
                 '<div class="section"><div class="section-title">التفاصيل والطلبات والمهام المستخرجة</div><ul>' + tasksItems + '</ul></div>' +
                 installmentPdfHtml +
-                '<div class="section"><div class="section-title">المواعيد والجدول الزمني</div><div>' + scheduleText + '</div></div>' +
+                '<div class="section"><div class="section-title">المواعيد والجدول الزمني</div><p>' + scheduleText + '</p></div>' +
                 '<div class="section"><div class="section-title">الرد الرسمي المقترح</div><div class="reply-box">' + replyText + '</div></div>' +
                 '<div class="footer"><span>وثيقة صادرة إلكترونياً عبر منصة VEXA</span><span>VEXA &copy; 2026 — Confidential Business Document</span></div>' +
                 '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},400);};</scr' + 'ipt></body></html>'
