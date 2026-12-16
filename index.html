@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VEXA — الذكاء الشامل</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <style>
+        @import url('https://googleapis.com');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Tajawal', 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 15% 15%, #1e294b 0%, #090e1a 55%, #04060b 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            line-height: 1.6;
+        }
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-end { justify-content: flex-end; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-col { flex-direction: column; }
+        .flex-grow { flex-grow: 1; }
+        .gap-1\.5 { gap: 6px; }
+        .gap-2 { gap: 8px; }
+        .gap-2\.5 { gap: 10px; }
+        .gap-3 { gap: 12px; }
+        .glass {
+            background: rgba(19, 28, 51, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+        #authModal {
+            position: fixed; inset: 0; z-index: 999;
+            background: rgba(4, 7, 15, 0.94); backdrop-filter: blur(18px);
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+        #authModal > div { max-width: 460px; width: 100%; border-radius: 28px; padding: 28px; border: 1px solid rgba(99, 102, 241, 0.45); }
+        .pledge-box { background: rgba(10, 15, 28, 0.95); border: 1px solid #1e293b; border-radius: 16px; padding: 12px 14px; margin: 10px 0; font-size: 12px; color: #cbd5e1; }
+        .auth-input { width: 100%; padding: 12px 14px; margin-bottom: 10px; border-radius: 14px; background: #090d16; border: 1px solid #334155; color: #fff; font-family: inherit; font-size: 14px; outline: none; }
+        .auth-submit { width: 100%; padding: 14px; border-radius: 16px; background: linear-gradient(135deg, #2563eb, #6366f1, #8b5cf6); color: #fff; font-family: inherit; font-weight: 800; font-size: 15px; border: none; cursor: pointer; margin-top: 8px; }
+        nav { position: sticky; top: 0; z-index: 40; padding: 14px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .logo-box { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #2563eb, #7c3aed); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; color: white; }
+        #langSelector { background: #0f172a; color: #f8fafc; border: 1px solid #334155; padding: 8px 12px; border-radius: 12px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+        #installAppBtn { background: linear-gradient(135deg, #059669, #0d9488); color: white; border: none; padding: 8px 16px; border-radius: 12px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+        #userBadge { background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.35); padding: 6px 14px; border-radius: 12px; font-size: 12px; color: #c7d2fe; }
+        #userBadge button { background: none; border: none; color: #f87171; font-family: inherit; font-weight: bold; cursor: pointer; margin-inline-start: 8px; }
+        main { max-width: 860px; width: 100%; margin: 0 auto; padding: 36px 20px; }
+        .text-center { text-align: center; }
+        #heroTitle { font-size: clamp(26px, 4vw, 42px); font-weight: 900; margin-bottom: 12px; background: linear-gradient(90deg, #ffffff, #93c5fd, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        #heroDesc { color: #94a3b8; font-size: 15px; max-width: 650px; margin: 0 auto 30px; }
+        .grid-cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 600px; margin: 0 auto 24px; }
+        .grid-cols-3 button { padding: 14px 10px; border-radius: 16px; font-family: inherit; font-weight: 800; font-size: 14px; border: 1px solid #334155; background: rgba(15, 23, 42, 0.8); color: #cbd5e1; cursor: pointer; }
+        .tab-active { background: linear-gradient(135deg, #2563eb, #6366f1, #8b5cf6) !important; color: #fff !important; border-color: transparent !important; }
+        main > .glass { border-radius: 28px; padding: 36px 24px; margin-bottom: 28px; }
+        #recordBtn { width: 92px; height: 92px; border-radius: 50%; border: none; background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; font-size: 38px; cursor: pointer; margin-bottom: 16px; }
+        #panel-media { border: 2px dashed #475569; border-radius: 22px; padding: 36px 20px; background: rgba(15, 23, 42, 0.5); }
+        #panel-media label, #btnAnalyzeText, #btnDownload { display: inline-block; margin-top: 14px; padding: 12px 26px; border-radius: 14px; background: linear-gradient(135deg, #2563eb, #6366f1); color: white; font-family: inherit; font-weight: 800; font-size: 14px; border: none; cursor: pointer; }
+        #textInput { width: 100%; margin-top: 10px; padding: 16px; border-radius: 18px; background: #090d16; border: 1px solid #334155; color: white; font-family: inherit; font-size: 15px; }
+        #resultsSection > .glass { border-radius: 20px; padding: 22px; margin-bottom: 16px; border-inline-start: 4px solid #6366f1; }
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+        #copyBtn { background: #7c3aed; color: white; border: none; padding: 6px 14px; border-radius: 10px; font-family: inherit; font-weight: bold; cursor: pointer; }
+        footer { text-align: center; padding: 20px; font-size: 12px; color: #64748b; border-top: 1px solid rgba(255,255,255,0.06); }
+        .pulse-ring { animation: pulse 1.5s infinite; background: #dc2626 !important; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); } 70% { box-shadow: 0 0 0 24px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+    </style>
+</head>
+<body>
+    <div id="authModal">
+        <div class="glass">
+            <div class="flex items-center gap-3" style="margin-bottom: 16px;">
+                <div class="logo-box">V</div>
+                <div>
+                    <h2 style="font-size: 22px; font-weight: 900; color: white;">بوابة VEXA المحمية</h2>
+                    <p style="font-size: 12px; color: #94a3b8;">نظام تحقق صارم وقاعدة بيانات مشفرة</p>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+                <button type="button" id="btnModeReg" onclick="setAuthMode('register')" style="padding:10px; border-radius:12px; border:none; background:#4f46e5; color:white; font-family:inherit; font-weight:bold; font-size:13px; cursor:pointer;">إنشاء حساب جديد</button>
+                <button type="button" id="btnModeLog" onclick="setAuthMode('login')" style="padding:10px; border-radius:12px; border:none; background:#1e293b; color:#cbd5e1; font-family:inherit; font-weight:bold; font-size:13px; cursor:pointer;">تسجيل الدخول</button>
+            </div>
+            <div id="registerFields">
+                <input type="text" id="regName" class="auth-input" placeholder="الاسم الكامل (مثال: أحمد محمد)">
+                <input type="email" id="regEmail" class="auth-input" placeholder="بريد Gmail حصراً (example@gmail.com)">
+                <input type="password" id="regPass" maxlength="8" class="auth-input" placeholder="كلمة المرور (8 خانات بالضبط)">
+                <div class="pledge-box">
+                    <p style="color:#fbbf24; font-weight:bold; margin-bottom:4px;">⚖️ ميثاق الالتزام الصارم:</p>
+                    <p>1. يُحظر رفع أي محتوى مخالف للقانون أو ينتهك الخصوصية وحقوق الملكية.</p>
+                    <p>2. تُسجّل بيانات الموافقة وعنوان IP قانونياً لضمان عدم إساءة الاستخدام.</p>
+                </div>
+                <input type="text" id="regPledge" class="auth-input" style="border-color:#f59e0b; color:#fde68a; font-weight:bold;" placeholder="اكتب حرفياً: أوافق وأتحمل المسؤولية">
+                <button type="button" class="auth-submit" onclick="submitRegister()">إنشاء الحساب وتفعيل الحماية 🔒</button>
+            </div>
+            <div id="loginFields" class="hidden">
+                <input type="email" id="logEmail" class="auth-input" placeholder="البريد الإلكتروني (Gmail)">
+                <input type="password" id="logPass" class="auth-input" placeholder="كلمة المرور (8 خانات)">
+                <button type="button" class="auth-submit" onclick="submitLogin()">دخول آمن إلى VEXA 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="glass flex flex-wrap justify-between items-center gap-3">
+        <div class="flex items-center gap-3">
+            <div class="logo-box">V</div>
+            <div>
+                <h1 style="font-weight:900; font-size:20px; color:white;">VEXA</h1>
+                <p id="navSub" style="font-size:11px; color:#94a3b8;">منصة الذكاء الاصطناعي الشاملة</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+            <button id="installAppBtn" onclick="installPWA()" class="hidden flex items-center gap-1.5">
+                <span>📲</span> <span id="lblInstall">تثبيت التطبيق</span>
+            </button>
+            <div class="flex items-center gap-1.5">
+                <span>🌍</span>
+                <select id="langSelector" onchange="changeLanguage(this.value)"></select>
+            </div>
+            <div id="userBadge" class="hidden items-center gap-2">
+                <span style="width:8px; height:8px; border-radius:50%; background:#34d399; display:inline-block;"></span>
+                <span id="userEmailDisplay" style="font-weight:bold;"></span>
+                <button onclick="logoutUser()">خروج</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        <div class="text-center">
+            <h2 id="heroTitle">حوّل الصوت والفيديو والرسائل إلى إنجاز فوري</h2>
+            <p id="heroDesc">سجّل بصوتك أو ارفع فيديو أو صورة أو نصاً طويلاً بأي لغة في العالم، وسيقوم VEXA باستخراج المهام والفواتير والأقساط والرد الجاهز.</p>
+        </div>
+
+        <div class="grid-cols-3">
+            <button onclick="switchTab('voice')" id="tab-voice" class="tab-active">🎙️ <span id="lblTabVoice">تسجيل صوتي</span></button>
+            <button onclick="switchTab('media')" id="tab-media">🎬 <span id="lblTabMedia">فيديو / ملف / صورة</span></button>
+            <button onclick="switchTab('text')" id="tab-text">💬 <span id="lblTabText">نص / رسالة</span></button>
+        </div>
+
+        <div class="glass">
+            <div id="panel-voice" class="flex flex-col items-center justify-center text-center">
+                <button id="recordBtn">🎙️</button>
+                <h3 id="recordStatus" style="font-weight:bold; font-size:18px; color:white; margin-bottom:4px;">اضغط لبدء التسجيل الصوتي المباشر</h3>
+                <p id="timer" style="font-size:14px; color:#a5b4fc; font-family:monospace;">00:00</p>
+            </div>
+            <div id="panel-media" class="hidden flex flex-col items-center justify-center text-center">
+                <div style="font-size:32px; margin-bottom:10px;">🎬 🎧 🖼️ 📄</div>
+                <h3 id="mediaTitle" style="font-weight:bold; font-size:18px; color:white; margin-bottom:4px;">ارفع فيديو، صوت، صورة، أو مستند PDF</h3>
+                <p style="font-size:12px; color:#94a3b8;">MP4 • MOV • MP3 • OGG • WAV • M4A • JPG • PNG • PDF</p>
+                <label><span id="btnChooseFile">اختيار ملف من الجهاز</span><input type="file" id="mediaInput" accept="audio/*,video/*,image/*,.pdf" class="hidden"></label>
+                <p id="selectedFileName" style="font-size:12px; color:#34d399; margin-top:10px; font-weight:bold;"></p>
+            </div>
+            <div id="panel-text" class="hidden">
+                <label id="lblTextPrompt" style="display:block; font-size:14px; font-weight:bold; color:#e2e8f0;">الصق الرسالة النصية أو المحادثة الطويلة هنا:</label>
+                <textarea id="textInput" rows="5"></textarea>
+                <div class="flex justify-end"><button onclick="sendTextToServer()" id="btnAnalyzeText">تحليل النص واستخراج البيانات ⚡</button></div>
+            </div>
+            <div id="loadingBox" class="hidden text-center" style="margin-top:20px; padding:16px; border-radius:16px; background:rgba(99,102,241,0.15); border:1px solid rgba(99,102,241,0.3);">
+                <p id="lblLoading" style="font-size:14px; font-weight:bold; color:#c7d2fe;">⏳ جاري الفحص والتحليل الذكي العميق...</p>
+            </div>
+        </div>
+
+        <div id="resultsSection" class="hidden">
+            <div class="flex justify-between items-center" style="margin-bottom:16px;">
+                <span id="resType" style="font-size:12px; font-weight:bold; padding:6px 14px; border-radius:20px; background:rgba(99,102,241,0.2); color:#c7d2fe;"></span>
+                <button onclick="downloadReport()" id="btnDownload" style="margin-top:0; background:#059669;">📥 حفظ التقرير الرسمي PDF</button>
+            </div>
+            <div class="glass">
+                <h3 id="resTitleSummary" style="font-size:14px; font-weight:bold; color:#60a5fa; margin-bottom:8px;">💎 الخلاصة التنفيذية</h3>
+                <p id="resSummary" style="color:white; font-size:15px;"></p>
+            </div>
+            <div class="glass">
+                <h3 id="resTitleTasks" style="font-size:14px; font-weight:bold; color:#34d399; margin-bottom:8px;">🧾 التفاصيل / الطلبات / المهام</h3>
+                <ul id="resTasks" style="color:#e2e8f0; font-size:14px; padding-inline-start:20px;"></ul>
+            </div>
+            <div id="installmentCard" class="glass hidden" style="border-inline-start: 4px solid #10b981;">
+                <h3 style="font-size:15px; font-weight:bold; color:#34d399; margin-bottom:12px;">💳 خطة وجدول الدفع بالتقسيط</h3>
+                <div id="installmentSummary" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px; background:#090d16; padding:12px; border-radius:14px; font-size:13px;"></div>
+                <div style="overflow-x:auto;">
+                    <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:start;">
+                        <thead><tr style="border-bottom:1px solid #334155; color:#94a3b8;"><th style="padding:8px;">رقم الدفعة</th><th style="padding:8px;">قيمة القسط</th><th style="padding:8px;">حالة السداد</th></tr></thead>
+                        <tbody id="installmentTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="results-grid">
+                <div class="glass">
+                    <h3 id="resTitleSchedule" style="font-size:14px; font-weight:bold; color:#fbbf24; margin-bottom:8px;">🗓️ المواعيد والتوقيت</h3>
+                    <p id="resSchedule" style="color:#e2e8f0; font-size:14px;"></p>
+                </div>
+                <div class="glass">
+                    <div class="flex justify-between items-center" style="margin-bottom:8px;">
+                        <h3 id="resTitleReply" style="font-size:14px; font-weight:bold; color:#c084fc;">💬 الرد المقترح</h3>
+                        <button onclick="copyReply()" id="copyBtn">نسخ 📋</button>
+                    </div>
+                    <p id="resReply" style="color:#e2e8f0; font-size:14px; background:#090d16; padding:12px; border-radius:12px;"></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>VEXA &copy; 2026 — Global Secure AI Intelligence Platform</footer>
+    <script>
+        const allLanguages = [
+            ["ar", "🇸🇦 العربية (Arabic)", "rtl"], ["en", "🇺🇸 English", "ltr"], ["tr", "🇹🇷 Türkçe (Turkish)", "ltr"],
+            ["fr", "🇫🇷 Français (French)", "ltr"], ["de", "🇩🇪 Deutsch (German)", "ltr"], ["es", "🇪🇸 Español (Spanish)", "ltr"],
+            ["ru", "🇷🇺 Русский (Russian)", "ltr"], ["zh", "🇨🇳 中文 (Chinese)", "ltr"], ["ja", "🇯🇵 日本語 (Japanese)", "ltr"],
+            ["ko", "🇰🇷 한국어 (Korean)", "ltr"], ["hi", "🇮🇳 हिन्दी (Hindi)", "ltr"], ["ur", "🇵🇰 اردو (Urdu)", "rtl"],
+            ["fa", "🇮🇷 فارسی (Persian)", "rtl"], ["ku", "☀️ کوردی (Kurdish)", "rtl"], ["he", "🇮🇱 עברית (Hebrew)", "rtl"],
+            ["it", "🇮🇹 Italiano (Italian)", "ltr"], ["pt", "🇧🇷 Português (Portuguese)", "ltr"], ["nl", "🇳🇱 Nederlands (Dutch)", "ltr"],
+            ["sv", "🇸🇪 Svenska (Swedish)", "ltr"], ["no", "🇳🇴 Norsk (Norwegian)", "ltr"], ["da", "🇩🇰 Dansk (Danish)", "ltr"],
+            ["fi", "🇫🇮 Suomi (Finnish)", "ltr"], ["pl", "🇵🇱 Polski (Polish)", "ltr"], ["uk", "🇺🇦 Українська (Ukrainian)", "ltr"],
+            ["cs", "🇨🇿 Čeština (Czech)", "ltr"], ["sk", "🇸🇰 Slovenčina (Slovak)", "ltr"], ["hu", "🇭🇺 Magyar (Hungarian)", "ltr"],
+            ["ro", "🇷🇴 Română (Romanian)", "ltr"], ["bg", "🇧🇬 Български (Bulgarian)", "ltr"], ["el", "🇬🇷 Ελληνικά (Greek)", "ltr"],
+            ["id", "🇮🇩 Bahasa Indonesia", "ltr"], ["ms", "🇲🇾 Bahasa Melayu", "ltr"], ["vi", "🇻🇳 Tiếng Việt (Vietnamese)", "ltr"],
+            ["th", "🇹🇭 ไทย (Thai)", "ltr"], ["bn", "🇧🇩 বাংলা (Bengali)", "ltr"], ["sw", "🇰🇪 Kiswahili (Swahili)", "ltr"]
+        ];
+
+        const langSelect = document.getElementById('langSelector');
+        allLanguages.forEach(([code, label]) => {
+            const opt = document.createElement('option');
+            opt.value = code; opt.textContent = label;
+            langSelect.appendChild(opt);
+        });
+
+        let selectedLangName = "Arabic";
+        function changeLanguage(code) {
+            const found = allLanguages.find(l => l[0] === code) || allLanguages[0];
+            selectedLangName = found[1];
+            document.getElementById('htmlRoot').setAttribute('dir', found[2]);
+            document.getElementById('htmlRoot').setAttribute('lang', code);
+        }
+
+        function setAuthMode(mode) {
+            document.getElementById('registerFields').classList.toggle('hidden', mode !== 'register');
+            document.getElementById('loginFields').classList.toggle('hidden', mode === 'register');
+            document.getElementById('btnModeReg').style.background = mode === 'register' ? '#4f46e5' : '#1e293b';
+            document.getElementById('btnModeLog').style.background = mode !== 'register' ? '#4f46e5' : '#1e293b';
+        }
+
+        function checkAuth() {
+            const token = localStorage.getItem('vexa_token');
+            const name = localStorage.getItem('vexa_name');
+            if (token && name && name !== 'undefined') {
+                document.getElementById('authModal').classList.add('hidden');
+                document.getElementById('userBadge').classList.remove('hidden');
+                document.getElementById('userBadge').classList.add('flex');
+                document.getElementById('userEmailDisplay').textContent = '👤 ' + name;
+            }
+        }
+
+        async function submitRegister() {
+            const fd = new FormData();
+            fd.append('full_name', document.getElementById('regName').value);
+            fd.append('email', document.getElementById('regEmail').value);
+            fd.append('password', document.getElementById('regPass').value);
+            fd.append('pledge', document.getElementById('regPledge').value);
+            const res = await fetch('/api/register', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (data.error) { alert('⛔ ' + data.error); }
+            else {
+                localStorage.setItem('vexa_token', data.token);
+                localStorage.setItem('vexa_name', data.full_name);
+                checkAuth();
+            }
+        }
+
+        async function submitLogin() {
+            const fd = new FormData();
+            fd.append('email', document.getElementById('logEmail').value);
+            fd.append('password', document.getElementById('logPass').value);
+            const res = await fetch('/api/login', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (data.error) { alert('⛔ ' + data.error); }
+            else {
+                localStorage.setItem('vexa_token', data.token);
+                localStorage.setItem('vexa_name', data.full_name);
+                checkAuth();
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('vexa_token');
+            localStorage.removeItem('vexa_name');
+            location.reload();
+        }
+        checkAuth();
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault(); deferredPrompt = e;
+            document.getElementById('installAppBtn').classList.remove('hidden');
+        });
+        async function installPWA() {
+            if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+        }
+
+        function switchTab(tab) {
+            ['voice', 'media', 'text'].forEach(t => {
+                document.getElementById('panel-' + t).classList.add('hidden');
+                document.getElementById('tab-' + t).classList.remove('tab-active');
+            });
+            document.getElementById('panel-' + tab).classList.remove('hidden');
+            document.getElementById('tab-' + tab).classList.add('tab-active');
+        }
+
+        let mediaRecorder, audioChunks = [], isRecording = false, timerInterval, seconds = 0;
+        const recordBtn = document.getElementById('recordBtn');
+        recordBtn.addEventListener('click', async () => {
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                    mediaRecorder.onstop = () => sendDataToServer(new Blob(audioChunks, { type: 'audio/webm' }), 'recording.webm', null);
+                    mediaRecorder.start();
+                    isRecording = true; recordBtn.classList.add('pulse-ring'); recordBtn.textContent = '⏹️'; seconds = 0;
+                    timerInterval = setInterval(() => {
+                        seconds++;
+                        document.getElementById('timer').textContent = `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;
+                    }, 1000);
+                } catch (err) { alert('يرجى السماح بالوصول إلى الميكروفون.'); }
+            } else {
+                mediaRecorder.stop(); isRecording = false; clearInterval(timerInterval);
+                recordBtn.classList.remove('pulse-ring'); recordBtn.textContent = '🎙️';
+            }
+        });
+
+        document.getElementById('mediaInput').addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                document.getElementById('selectedFileName').textContent = '✅ ' + file.name;
+                sendDataToServer(file, file.name, null);
+            }
+        });
+
+        function sendTextToServer() {
+            const text = document.getElementById('textInput').value.trim();
+            if (text) sendDataToServer(null, null, text);
+        }
+
+        async function sendDataToServer(fileBlob, filename, textContent) {
+            document.getElementById('loadingBox').classList.remove('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            const formData = new FormData();
+            formData.append('target_lang', selectedLangName);
+            if (fileBlob) formData.append('file', fileBlob, filename);
+            if (textContent) formData.append('text_content', textContent);
+
+            try {
+                const res = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'Authorization': localStorage.getItem('vexa_token') || '' },
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.error) { alert('⛔ ' + data.error); }
+                else {
+                    document.getElementById('resType').textContent = '📌 ' + (data.content_type || 'VEXA AI');
+                    document.getElementById('resSummary').textContent = data.summary || '';
+                    document.getElementById('resSchedule').textContent = data.schedule || '-';
+                    document.getElementById('resReply').textContent = data.reply || '';
+                    const list = document.getElementById('resTasks');
+                    list.innerHTML = '';
+                    (data.tasks || []).forEach(t => {
+                        const li = document.createElement('li');
+                        li.textContent = t;
+                        list.appendChild(li);
+                    });
+
+                    window.lastInstallmentPlan = data.installment_plan || null;
+                    const instCard = document.getElementById('installmentCard');
+                    if (data.installment_plan) {
+                        const p = data.installment_plan;
+                        document.getElementById('installmentSummary').innerHTML =
+                            '<div><span style="color:#94a3b8;">المبلغ الإجمالي:</span><br><strong style="color:white;">' + p.total + ' ' + p.currency + '</strong></div>' +
+                            '<div><span style="color:#94a3b8;">الدفعة الأولى (المدفوع):</span><br><strong style="color:#34d399;">' + p.paid + ' ' + p.currency + '</strong></div>' +
+                            '<div><span style="color:#94a3b8;">المبلغ المتبقي:</span><br><strong style="color:#fbbf24;">' + p.remaining + ' ' + p.currency + '</strong></div>' +
+                            '<div><span style="color:#94a3b8;">عدد الأقساط:</span><br><strong style="color:#a5b4fc;">' + p.months + ' دفعات</strong></div>';
+                        document.getElementById('installmentTableBody').innerHTML = p.rows.map(r =>
+                            '<tr style="border-bottom:1px solid #1e293b;">' +
+                            '<td style="padding:8px;">الدفعة #' + r.installment_num + '</td>' +
+                            '<td style="padding:8px; font-weight:bold; color:#34d399;">' + r.amount + ' ' + p.currency + '</td>' +
+                            '<td style="padding:8px; color:#fbbf24;">' + r.status + '</td></tr>'
+                        ).join('');
+                        instCard.classList.remove('hidden');
+                    } else {
+                        instCard.classList.add('hidden');
+                    }
+
+                    document.getElementById('resultsSection').classList.remove('hidden');
+                }
+            } catch (err) { alert('خطأ في الاتصال بالخادم.'); }
+            finally { document.getElementById('loadingBox').classList.add('hidden'); }
+        }
+        function copyReply() {
+            navigator.clipboard.writeText(document.getElementById('resReply').textContent);
+            const btn = document.getElementById('copyBtn'); btn.textContent = '✅';
+            setTimeout(() => btn.textContent = '📋', 2000);
+        }
+
+        function downloadReport() {
+            const typeText = document.getElementById('resType').textContent.replace('📌', '').trim();
+            const summaryText = document.getElementById('resSummary').textContent;
+            const scheduleText = document.getElementById('resSchedule').textContent;
+            const replyText = document.getElementById('resReply').textContent;
+            const tasksItems = Array.from(document.querySelectorAll('#resTasks li')).map(li => '<li>' + li.textContent + '</li>').join('');
+            const dir = document.getElementById('htmlRoot').getAttribute('dir') || 'rtl';
+            const dateStr = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+            const refNum = 'VX-' + Math.floor(100000 + Math.random() * 900000);
+
+            let installmentPdfHtml = '';
+            if (window.lastInstallmentPlan) {
+                const p = window.lastInstallmentPlan;
+                const rowsHtml = p.rows.map(r =>
+                    '<tr><td style="padding:8px; border:1px solid #cbd5e1;">الدفعة رقم ' + r.installment_num + '</td>' +
+                    '<td style="padding:8px; border:1px solid #cbd5e1; font-weight:bold;">' + r.amount + ' ' + p.currency + '</td>' +
+                    '<td style="padding:8px; border:1px solid #cbd5e1;">' + r.status + '</td></tr>'
+                ).join('');
+                installmentPdfHtml =
+                    '<div class="section"><div class="section-title">البيان المالي وجدول الأقساط</div>' +
+                    '<p style="font-size:14px; margin-bottom:10px;"><strong>الإجمالي:</strong> ' + p.total + ' ' + p.currency + ' &nbsp;|&nbsp; <strong>المدفوع:</strong> ' + p.paid + ' ' + p.currency + ' &nbsp;|&nbsp; <strong>المتبقي:</strong> ' + p.remaining + ' ' + p.currency + '</p>' +
+                    '<table style="width:100%; border-collapse:collapse; font-size:13px; text-align:start;"><thead><tr style="background:#f1f5f9;"><th style="padding:8px; border:1px solid #cbd5e1;">الدفعة</th><th style="padding:8px; border:1px solid #cbd5e1;">المبلغ المستحق</th><th style="padding:8px; border:1px solid #cbd5e1;">الحالة</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+            }
+
+            const printWindow = window.open('', '_blank', 'width=900,height=700');
+            printWindow.document.write(
+                '<!DOCTYPE html><html dir="' + dir + '"><head><meta charset="UTF-8"><title>VEXA Official Report - ' + refNum + '</title>' +
+                '<style>@import url("https://googleapis.com");' +
+                '*{box-sizing:border-box;margin:0;padding:0;}body{font-family:"Tajawal",sans-serif;color:#1e293b;padding:45px 50px;background:#fff;line-height:1.7;}' +
+                '.header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0f172a;padding-bottom:22px;margin-bottom:32px;}' +
+                '.brand-logo{font-family:"Cinzel",Georgia,serif;font-size:42px;font-weight:900;letter-spacing:10px;color:#0f172a;line-height:1;text-transform:uppercase;}' +
+                '.brand-sub{font-size:11px;letter-spacing:3px;color:#64748b;margin-top:6px;text-transform:uppercase;font-weight:700;}' +
+                '.meta{text-align:end;font-size:12px;color:#475569;}.doc-title{background:#f8fafc;border-inline-start:4px solid #0f172a;padding:12px 18px;margin-bottom:26px;font-size:16px;font-weight:800;color:#0f172a;}' +
+                '.section{margin-bottom:24px;}.section-title{font-size:13px;font-weight:800;color:#475569;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:10px;}' +
+                'ul{padding-inline-start:22px;}li{margin-bottom:6px;font-size:15px;}.reply-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:16px;font-size:14px;}' +
+                '.footer{margin-top:50px;padding-top:15px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:11px;color:#64748b;}' +
+                '@media print{body{padding:20px;}@page{margin:1.5cm;}}</style></head><body>' +
+                '<div class="header"><div><div class="brand-logo">VEXA</div><div class="brand-sub">Executive Intelligence Report</div></div>' +
+                '<div class="meta"><div><strong>الرقم المرجعي:</strong> ' + refNum + '</div><div><strong>تاريخ الإصدار:</strong> ' + dateStr + '</div><div><strong>التصنيف:</strong> ' + typeText + '</div></div></div>' +
+                '<div class="doc-title">تقرير تحليل ومعالجة البيانات التنفيذي</div>' +
+                '<div class="section"><div class="section-title">الخلاصة التنفيذية</div><div>' + summaryText + '</div></div>' +
+                '<div class="section"><div class="section-title">التفاصيل والطلبات والمهام المستخرجة</div><ul>' + tasksItems + '</ul></div>' +
+                installmentPdfHtml +
+                '<div class="section"><div class="section-title">المواعيد والجدول الزمني</div><div>' + scheduleText + '</div></div>' +
+                '<div class="section"><div class="section-title">الرد الرسمي المقترح</div><div class="reply-box">' + replyText + '</div></div>' +
+                '<div class="footer"><span>وثيقة صادرة إلكترونياً عبر منصة VEXA</span><span>VEXA &copy; 2026 — Confidential Business Document</span></div>' +
+                '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},400);};</scr' + 'ipt></body></html>'
+            );
+            printWindow.document.close();
+        }
+    </script>
+</body>
+</html>
